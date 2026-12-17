@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "ruinclient",
+  "version": "${version}",
+  "name": "RuinClient",
+  "description": "A lightweight client-side Fabric mod with performance presets and a Right Shift menu.",
+  "authors": ["RuinStudio"],
+  "environment": "client",
+  "entrypoints": { "client": ["ru.ruinstudio.client.RuinClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
