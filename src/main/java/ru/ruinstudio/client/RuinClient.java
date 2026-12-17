@@ -16,7 +16,7 @@ public final class RuinClient implements ClientModInitializer {
     public void onInitializeClient() {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ruinclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.ruinclient.general"));
+                KeyBinding.Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new RuinMenuScreen());
@@ -32,21 +32,18 @@ public final class RuinClient implements ClientModInitializer {
                 client.options.getSimulationDistance().setValue(4);
                 client.options.getEntityShadows().setValue(false);
                 client.options.getBiomeBlendRadius().setValue(0);
-                client.options.getParticles().setValue(net.minecraft.client.option.ParticlesMode.MINIMAL);
             }
             case "BALANCED" -> {
                 client.options.getViewDistance().setValue(8);
                 client.options.getSimulationDistance().setValue(6);
                 client.options.getEntityShadows().setValue(false);
                 client.options.getBiomeBlendRadius().setValue(2);
-                client.options.getParticles().setValue(net.minecraft.client.option.ParticlesMode.DECREASED);
             }
             case "VANILLA" -> {
                 client.options.getViewDistance().setValue(12);
                 client.options.getSimulationDistance().setValue(8);
                 client.options.getEntityShadows().setValue(true);
                 client.options.getBiomeBlendRadius().setValue(5);
-                client.options.getParticles().setValue(net.minecraft.client.option.ParticlesMode.ALL);
             }
             default -> { return; }
         }
