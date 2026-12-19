@@ -36,7 +36,6 @@ public final class RuinClient implements ClientModInitializer {
                 client.options.getSimulationDistance().setValue(4);
                 client.options.getEntityShadows().setValue(false);
                 client.options.getBiomeBlendRadius().setValue(0);
-                client.options.getParticles().setValue(net.minecraft.particle.ParticleType.SMALL);
             }
             case "BALANCED" -> {
                 client.options.getViewDistance().setValue(8);
