@@ -14,6 +14,8 @@ public final class RuinClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RuinHud.register();
+
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ruinclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.MISC));
