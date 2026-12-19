@@ -14,6 +14,7 @@ public final class RuinClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RuinSettings.load();
         RuinHud.register();
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -53,6 +54,7 @@ public final class RuinClient implements ClientModInitializer {
             }
             default -> { return; }
         }
+        RuinSettings.setString("performance.profile", preset);
         client.options.write();
         if (client.player != null) {
             client.player.sendMessage(Text.literal("RuinClient: profile " + preset + " applied"), true);
