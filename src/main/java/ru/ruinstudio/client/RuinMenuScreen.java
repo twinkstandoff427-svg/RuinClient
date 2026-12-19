@@ -1,5 +1,6 @@
 package ru.ruinstudio.client;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -32,8 +33,9 @@ public final class RuinMenuScreen extends Screen {
 
         addDrawableChild(nav("OVERVIEW", "HOME", left + 8, top + 55, navWidth - 16));
         addDrawableChild(nav("PERFORMANCE", "PERFORMANCE", left + 8, top + 81, navWidth - 16));
-        addDrawableChild(nav("HUD", "HUD", left + 8, top + 107, navWidth - 16));
-        addDrawableChild(nav("SETTINGS", "SETTINGS", left + 8, top + 133, navWidth - 16));
+        addDrawableChild(nav("MODULES", "MODULES", left + 8, top + 107, navWidth - 16));
+        addDrawableChild(nav("HUD", "HUD", left + 8, top + 133, navWidth - 16));
+        addDrawableChild(nav("SETTINGS", "SETTINGS", left + 8, top + 159, navWidth - 16));
 
         if ("HOME".equals(category)) {
             addDrawableChild(action("PHONE  ·  FPS", contentX, rowY, buttonWidth,
@@ -42,12 +44,8 @@ public final class RuinMenuScreen extends Screen {
                     () -> RuinClient.applyPreset(client, "BALANCED")));
             addDrawableChild(action("QUALITY  ·  VANILLA", contentX, rowY + 58, buttonWidth,
                     () -> RuinClient.applyPreset(client, "VANILLA")));
-            addDrawableChild(action("SHOW FIRST-RUN TIPS", contentX, rowY + 87, buttonWidth,
-                    () -> {
-                        if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens this menu. PHONE lowers render distance and effects."), false);
-                        }
-                    }));
+            addDrawableChild(action("OPEN MODULES", contentX, rowY + 87, buttonWidth,
+                    () -> { category = "MODULES"; init(); }));
         } else if ("PERFORMANCE".equals(category)) {
             addDrawableChild(action("PHONE  ·  4 chunks / low effects", contentX, rowY, buttonWidth,
                     () -> RuinClient.applyPreset(client, "PHONE")));
@@ -55,31 +53,46 @@ public final class RuinMenuScreen extends Screen {
                     () -> RuinClient.applyPreset(client, "BALANCED")));
             addDrawableChild(action("QUALITY  ·  12 chunks", contentX, rowY + 58, buttonWidth,
                     () -> RuinClient.applyPreset(client, "VANILLA")));
-        } else if ("HUD".equals(category)) {
-            addDrawableChild(action("FPS HUD: " + (RuinHud.isEnabled() ? "ON" : "OFF"), contentX, rowY, buttonWidth,
+            addDrawableChild(action("Profiles save to Minecraft options", contentX, rowY + 87, buttonWidth,
+                    () -> notifyPlayer("RuinClient: profiles update vanilla video settings.")));
+        } else if ("MODULES".equals(category)) {
+            addDrawableChild(action("FPS OVERLAY: " + state(RuinHud.isEnabled()), contentX, rowY, buttonWidth,
                     () -> { RuinHud.toggleEnabled(); init(); }));
-            addDrawableChild(action("COORDINATES: " + (RuinHud.areCoordinatesEnabled() ? "ON" : "OFF"),
-                    contentX, rowY + 29, buttonWidth,
-                    () -> { RuinHud.toggleCoordinates(); init(); }));
-            addDrawableChild(action("HUD shows FPS and player coordinates", contentX, rowY + 58, buttonWidth,
-                    () -> {
-                        if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient HUD: FPS and coordinates are rendered in the top-left corner."), false);
-                        }
-                    }));
+            addDrawableChild(action("COORDINATES: " + state(RuinHud.areCoordinatesEnabled()),
+                    contentX, rowY + 29, buttonWidth, () -> { RuinHud.toggleCoordinates(); init(); }));
+            addDrawableChild(action("RIGHT SHIFT CLICKGUI", contentX, rowY + 58, buttonWidth,
+                    () -> notifyPlayer("RuinClient: Right Shift opens this screen.")));
+            addDrawableChild(action("No shader or extra render pass", contentX, rowY + 87, buttonWidth,
+                    () -> notifyPlayer("RuinClient: modules use lightweight vanilla rendering.")));
+        } else if ("HUD".equals(category)) {
+            addDrawableChild(action("FPS HUD: " + state(RuinHud.isEnabled()), contentX, rowY, buttonWidth,
+                    () -> { RuinHud.toggleEnabled(); init(); }));
+            addDrawableChild(action("COORDINATES: " + state(RuinHud.areCoordinatesEnabled()),
+                    contentX, rowY + 29, buttonWidth, () -> { RuinHud.toggleCoordinates(); init(); }));
+            addDrawableChild(action("HUD displays FPS and player position", contentX, rowY + 58, buttonWidth,
+                    () -> notifyPlayer("RuinClient HUD: top-left FPS and coordinates.")));
         } else {
             addDrawableChild(action("OPEN MENU: RIGHT SHIFT", contentX, rowY, buttonWidth,
-                    () -> {
-                        if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens this menu. The menu does not pause the game."), false);
-                        }
-                    }));
+                    () -> notifyPlayer("RuinClient: Right Shift opens this menu.")));
             addDrawableChild(action("PERFORMANCE PROFILE: PHONE", contentX, rowY + 29, buttonWidth,
                     () -> RuinClient.applyPreset(client, "PHONE")));
+            addDrawableChild(action("CONFIG: config/ruinclient.properties", contentX, rowY + 58, buttonWidth,
+                    () -> notifyPlayer("RuinClient saves HUD preferences in its config file.")));
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("CLOSE"), b -> close())
                 .dimensions(left + panelWidth - 92, top + 8, 82, 20).build());
+    }
+
+    private static String state(boolean enabled) {
+        return enabled ? "ON" : "OFF";
+    }
+
+    private void notifyPlayer(String message) {
+        MinecraftClient mc = client;
+        if (mc != null && mc.player != null) {
+            mc.player.sendMessage(Text.literal(message), false);
+        }
     }
 
     private ButtonWidget nav(String label, String id, int x, int y, int w) {
@@ -111,7 +124,7 @@ public final class RuinMenuScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, "RUIN", left + 12, top + 12, CYAN);
         context.drawTextWithShadow(textRenderer, "CLIENT  /  PREMIUM", left + 48, top + 12, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "1.21.11  •  FABRIC", left + 12, top + 27, MUTED);
+        context.drawTextWithShadow(textRenderer, "1.21.11  ·  FABRIC", left + 12, top + 27, MUTED);
         context.drawTextWithShadow(textRenderer, categoryTitle(), left + navWidth + 18, top + 47, CYAN);
 
         int footerY = top + panelHeight - 20;
@@ -123,6 +136,7 @@ public final class RuinMenuScreen extends Screen {
     private String categoryTitle() {
         return switch (category) {
             case "PERFORMANCE" -> "PERFORMANCE PROFILES";
+            case "MODULES" -> "CLIENT MODULES";
             case "HUD" -> "HUD & OVERLAY";
             case "SETTINGS" -> "CLIENT SETTINGS";
             default -> "WELCOME BACK";
