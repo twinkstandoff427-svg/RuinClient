@@ -28,6 +28,20 @@ public final class RuinHud {
                 String coords = "XYZ " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ();
                 drawContext.drawTextWithShadow(client.textRenderer, Text.literal(coords),
                         6, y, 0xFFEAF4FF);
+                y += 12;
+            }
+
+            if (RuinDiagnostics.isEnabled("movement")) {
+                drawContext.drawTextWithShadow(client.textRenderer,
+                        Text.literal(String.format(java.util.Locale.ROOT, "MOVE %.2f blocks/s", RuinDiagnostics.horizontalSpeed())),
+                        6, y, 0xFFB8F4D3);
+                y += 12;
+            }
+            if (RuinDiagnostics.isEnabled("rotation")) {
+                drawContext.drawTextWithShadow(client.textRenderer,
+                        Text.literal(String.format(java.util.Locale.ROOT, "ROT dYaw %.1f / dPitch %.1f",
+                                RuinDiagnostics.yawDelta(), RuinDiagnostics.pitchDelta())),
+                        6, y, 0xFFFFD18A);
             }
         });
     }
