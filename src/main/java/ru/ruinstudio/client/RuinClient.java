@@ -14,12 +14,21 @@ public final class RuinClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RuinSettings.load();
+        RuinHud.register();
+
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ruinclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client == null) return;
+            RuinDiagnostics.tick(client);
+            if (openMenuKey == null) return;
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new RuinMenuScreen());
+                if (client.currentScreen == null) {
+                    client.setScreen(new RuinMenuScreen());
+                }
             }
         });
     }
@@ -47,7 +56,10 @@ public final class RuinClient implements ClientModInitializer {
             }
             default -> { return; }
         }
+        RuinSettings.setString("performance.profile", preset);
         client.options.write();
-        if (client.player != null) client.player.sendMessage(Text.literal("RuinClient: preset " + preset + " applied"), true);
+        if (client.player != null) {
+            client.player.sendMessage(Text.literal("RuinClient: profile " + preset + " applied"), true);
+        }
     }
 }
