@@ -1,21 +1,14 @@
 package ru.ruinstudio.client;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-import java.util.List;
-
-/**
- * Lightweight, responsive ClickGUI. Uses vanilla drawing and widgets only,
- * avoiding extra rendering dependencies on low-end devices.
- */
+/** Lightweight ClickGUI using vanilla widgets for low-end devices. */
 public final class RuinMenuScreen extends Screen {
     private static final int BG = 0xE9091224;
     private static final int PANEL = 0xF0112038;
-    private static final int PANEL_HI = 0xFF172E4B;
     private static final int CYAN = 0xFF48D9FF;
     private static final int BLUE = 0xFF397BFF;
     private static final int MUTED = 0xFF9BB2CC;
@@ -23,7 +16,7 @@ public final class RuinMenuScreen extends Screen {
     private String category = "HOME";
 
     public RuinMenuScreen() {
-        super(Text.literal("RuinClient Premium"));
+        super(Text.literal("RuinClient"));
     }
 
     @Override
@@ -34,8 +27,7 @@ public final class RuinMenuScreen extends Screen {
         int top = Math.max(8, (height - 300) / 2);
         int navWidth = Math.min(116, Math.max(88, panelWidth / 4));
         int contentX = left + navWidth + 16;
-        int contentWidth = panelWidth - navWidth - 28;
-        int buttonWidth = Math.max(100, contentWidth);
+        int buttonWidth = Math.max(100, panelWidth - navWidth - 28);
         int rowY = top + 64;
 
         addDrawableChild(nav("OVERVIEW", "HOME", left + 8, top + 55, navWidth - 16));
@@ -50,10 +42,10 @@ public final class RuinMenuScreen extends Screen {
                     () -> RuinClient.applyPreset(client, "BALANCED")));
             addDrawableChild(action("QUALITY  ·  VANILLA", contentX, rowY + 58, buttonWidth,
                     () -> RuinClient.applyPreset(client, "VANILLA")));
-            addDrawableChild(action("SHOW FIRST-RUN TIPS", contentX, rowY + 96, buttonWidth,
+            addDrawableChild(action("SHOW FIRST-RUN TIPS", contentX, rowY + 87, buttonWidth,
                     () -> {
                         if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens this menu. PHONE reduces render load; settings can be changed back anytime."), false);
+                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens this menu. PHONE lowers render distance and effects."), false);
                         }
                     }));
         } else if ("PERFORMANCE".equals(category)) {
@@ -64,17 +56,22 @@ public final class RuinMenuScreen extends Screen {
             addDrawableChild(action("QUALITY  ·  12 chunks", contentX, rowY + 58, buttonWidth,
                     () -> RuinClient.applyPreset(client, "VANILLA")));
         } else if ("HUD".equals(category)) {
-            addDrawableChild(action("HUD preview: vanilla-safe", contentX, rowY, buttonWidth,
+            addDrawableChild(action("FPS HUD: " + (RuinHud.isEnabled() ? "ON" : "OFF"), contentX, rowY, buttonWidth,
+                    () -> { RuinHud.toggleEnabled(); init(); }));
+            addDrawableChild(action("COORDINATES: " + (RuinHud.areCoordinatesEnabled() ? "ON" : "OFF"),
+                    contentX, rowY + 29, buttonWidth,
+                    () -> { RuinHud.toggleCoordinates(); init(); }));
+            addDrawableChild(action("HUD shows FPS and player coordinates", contentX, rowY + 58, buttonWidth,
                     () -> {
                         if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient HUD: custom widgets are not enabled yet."), false);
+                            client.player.sendMessage(Text.literal("RuinClient HUD: FPS and coordinates are rendered in the top-left corner."), false);
                         }
                     }));
         } else {
             addDrawableChild(action("OPEN MENU: RIGHT SHIFT", contentX, rowY, buttonWidth,
                     () -> {
                         if (client != null && client.player != null) {
-                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens the menu. This screen does not pause the game."), false);
+                            client.player.sendMessage(Text.literal("RuinClient: Right Shift opens this menu. The menu does not pause the game."), false);
                         }
                     }));
             addDrawableChild(action("PERFORMANCE PROFILE: PHONE", contentX, rowY + 29, buttonWidth,
@@ -99,7 +96,6 @@ public final class RuinMenuScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Flat fills are intentionally used instead of blur/shader effects for mobile GPUs.
         context.fill(0, 0, width, height, 0x99030A15);
         int panelWidth = Math.min(540, Math.max(280, width - 16));
         int left = (width - panelWidth) / 2;
