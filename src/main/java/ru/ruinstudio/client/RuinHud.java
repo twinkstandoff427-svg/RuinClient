@@ -1,0 +1,52 @@
+package ru.ruinstudio.client;
+
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+
+/**
+ * Lightweight on-screen diagnostics. No shaders, blur, or expensive render passes.
+ */
+public final class RuinHud {
+    private static boolean enabled = true;
+    private static boolean coordinatesEnabled = true;
+
+    private RuinHud() {}
+
+    public static void register() {
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            if (!enabled) return;
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client == null || client.player == null || client.textRenderer == null) return;
+
+            int y = 6;
+            drawContext.drawTextWithShadow(client.textRenderer,
+                    Text.literal("RuinClient  |  FPS " + client.getCurrentFps()),
+                    6, y, 0xFF48D9FF);
+            y += 12;
+
+            if (coordinatesEnabled) {
+                var pos = client.player.getBlockPos();
+                String coords = "XYZ " + pos.getX() + " / " + pos.getY() + " / " + pos.getZ();
+                drawContext.drawTextWithShadow(client.textRenderer, Text.literal(coords),
+                        6, y, 0xFFEAF4FF);
+            }
+        });
+    }
+
+    public static boolean isEnabled() {
+        return enabled;
+    }
+
+    public static void toggleEnabled() {
+        enabled = !enabled;
+    }
+
+    public static boolean areCoordinatesEnabled() {
+        return coordinatesEnabled;
+    }
+
+    public static void toggleCoordinates() {
+        coordinatesEnabled = !coordinatesEnabled;
+    }
+}
