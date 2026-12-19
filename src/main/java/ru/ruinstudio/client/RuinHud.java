@@ -4,12 +4,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
-/**
- * Lightweight on-screen diagnostics. No shaders, blur, or expensive render passes.
- */
+/** Lightweight on-screen diagnostics. No shaders, blur, or expensive render passes. */
 public final class RuinHud {
-    private static boolean enabled = true;
-    private static boolean coordinatesEnabled = true;
+    private static boolean enabled = RuinSettings.getBoolean("hud.enabled", true);
+    private static boolean coordinatesEnabled = RuinSettings.getBoolean("hud.coordinates", true);
 
     private RuinHud() {}
 
@@ -40,6 +38,7 @@ public final class RuinHud {
 
     public static void toggleEnabled() {
         enabled = !enabled;
+        RuinSettings.setBoolean("hud.enabled", enabled);
     }
 
     public static boolean areCoordinatesEnabled() {
@@ -48,5 +47,6 @@ public final class RuinHud {
 
     public static void toggleCoordinates() {
         coordinatesEnabled = !coordinatesEnabled;
+        RuinSettings.setBoolean("hud.coordinates", coordinatesEnabled);
     }
 }
