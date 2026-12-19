@@ -6,15 +6,24 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-/** Lightweight ClickGUI using vanilla widgets for low-end devices. */
+/** Original lightweight category-based ClickGUI for RuinClient. */
 public final class RuinMenuScreen extends Screen {
-    private static final int BG = 0xE9091224;
-    private static final int PANEL = 0xF0112038;
-    private static final int CYAN = 0xFF48D9FF;
-    private static final int BLUE = 0xFF397BFF;
-    private static final int MUTED = 0xFF9BB2CC;
+    private static final int BG = 0xF0080C14;
+    private static final int PANEL = 0xF0121928;
+    private static final int PANEL_ALT = 0xF0182234;
+    private static final int CYAN = 0xFF54E5D2;
+    private static final int BLUE = 0xFF48A9FF;
+    private static final int WHITE = 0xFFF0F5FF;
+    private static final int MUTED = 0xFF8C9BB0;
 
-    private String category = "HOME";
+    private String category = "VISUAL";
+    private String selected = "HUD";
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private int panelHeight;
+    private int contentX;
+    private int contentWidth;
 
     public RuinMenuScreen() {
         super(Text.literal("RuinClient"));
@@ -23,68 +32,97 @@ public final class RuinMenuScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        int panelWidth = Math.min(540, Math.max(280, width - 16));
-        int left = (width - panelWidth) / 2;
-        int top = Math.max(8, (height - 300) / 2);
-        int navWidth = Math.min(116, Math.max(88, panelWidth / 4));
-        int contentX = left + navWidth + 16;
-        int buttonWidth = Math.max(100, panelWidth - navWidth - 28);
-        int rowY = top + 64;
+        panelWidth = Math.min(760, Math.max(300, width - 24));
+        panelHeight = Math.min(430, Math.max(230, height - 24));
+        panelLeft = (width - panelWidth) / 2;
+        panelTop = (height - panelHeight) / 2;
 
-        addDrawableChild(nav("OVERVIEW", "HOME", left + 8, top + 55, navWidth - 16));
-        addDrawableChild(nav("PERFORMANCE", "PERFORMANCE", left + 8, top + 81, navWidth - 16));
-        addDrawableChild(nav("MODULES", "MODULES", left + 8, top + 107, navWidth - 16));
-        addDrawableChild(nav("HUD", "HUD", left + 8, top + 133, navWidth - 16));
-        addDrawableChild(nav("SETTINGS", "SETTINGS", left + 8, top + 159, navWidth - 16));
+        int closeX = panelLeft + panelWidth - 68;
+        addDrawableChild(ButtonWidget.builder(Text.literal("×"), b -> close())
+                .dimensions(closeX, panelTop + 8, 24, 20).build());
 
-        if ("HOME".equals(category)) {
-            addDrawableChild(action("PHONE  ·  FPS", contentX, rowY, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "PHONE")));
-            addDrawableChild(action("BALANCED  ·  DEFAULT", contentX, rowY + 29, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "BALANCED")));
-            addDrawableChild(action("QUALITY  ·  VANILLA", contentX, rowY + 58, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "VANILLA")));
-            addDrawableChild(action("OPEN MODULES", contentX, rowY + 87, buttonWidth,
-                    () -> { category = "MODULES"; init(); }));
-        } else if ("PERFORMANCE".equals(category)) {
-            addDrawableChild(action("PHONE  ·  4 chunks / low effects", contentX, rowY, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "PHONE")));
-            addDrawableChild(action("BALANCED  ·  8 chunks", contentX, rowY + 29, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "BALANCED")));
-            addDrawableChild(action("QUALITY  ·  12 chunks", contentX, rowY + 58, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "VANILLA")));
-            addDrawableChild(action("Profiles save to Minecraft options", contentX, rowY + 87, buttonWidth,
-                    () -> notifyPlayer("RuinClient: profiles update vanilla video settings.")));
-        } else if ("MODULES".equals(category)) {
-            addDrawableChild(action("FPS OVERLAY: " + state(RuinHud.isEnabled()), contentX, rowY, buttonWidth,
-                    () -> { RuinHud.toggleEnabled(); init(); }));
-            addDrawableChild(action("COORDINATES: " + state(RuinHud.areCoordinatesEnabled()),
-                    contentX, rowY + 29, buttonWidth, () -> { RuinHud.toggleCoordinates(); init(); }));
-            addDrawableChild(action("RIGHT SHIFT CLICKGUI", contentX, rowY + 58, buttonWidth,
-                    () -> notifyPlayer("RuinClient: Right Shift opens this screen.")));
-            addDrawableChild(action("No shader or extra render pass", contentX, rowY + 87, buttonWidth,
-                    () -> notifyPlayer("RuinClient: modules use lightweight vanilla rendering.")));
-        } else if ("HUD".equals(category)) {
-            addDrawableChild(action("FPS HUD: " + state(RuinHud.isEnabled()), contentX, rowY, buttonWidth,
-                    () -> { RuinHud.toggleEnabled(); init(); }));
-            addDrawableChild(action("COORDINATES: " + state(RuinHud.areCoordinatesEnabled()),
-                    contentX, rowY + 29, buttonWidth, () -> { RuinHud.toggleCoordinates(); init(); }));
-            addDrawableChild(action("HUD displays FPS and player position", contentX, rowY + 58, buttonWidth,
-                    () -> notifyPlayer("RuinClient HUD: top-left FPS and coordinates.")));
-        } else {
-            addDrawableChild(action("OPEN MENU: RIGHT SHIFT", contentX, rowY, buttonWidth,
-                    () -> notifyPlayer("RuinClient: Right Shift opens this menu.")));
-            addDrawableChild(action("PERFORMANCE PROFILE: PHONE", contentX, rowY + 29, buttonWidth,
-                    () -> RuinClient.applyPreset(client, "PHONE")));
-            addDrawableChild(action("CONFIG: config/ruinclient.properties", contentX, rowY + 58, buttonWidth,
-                    () -> notifyPlayer("RuinClient saves HUD preferences in its config file.")));
+        String[] tabs = {"COMBAT", "MOVEMENT", "PLAYER", "VISUAL", "HUD", "CLIENT"};
+        int tabX = panelLeft + 14;
+        int tabY = panelTop + 40;
+        int tabW = Math.max(42, (panelWidth - 28) / tabs.length);
+        for (String tab : tabs) {
+            addDrawableChild(ButtonWidget.builder(Text.literal(tab), b -> {
+                category = tab;
+                selected = defaultModule(tab);
+                init();
+            }).dimensions(tabX, tabY, tabW - 3, 22).build());
+            tabX += tabW;
         }
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("CLOSE"), b -> close())
-                .dimensions(left + panelWidth - 92, top + 8, 82, 20).build());
+        int sideWidth = Math.max(100, Math.min(190, panelWidth / 3));
+        int innerTop = panelTop + 76;
+        contentX = panelLeft + sideWidth + 26;
+        contentWidth = panelWidth - sideWidth - 40;
+        addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("HUD")),
+                b -> { selected = "HUD"; init(); })
+                .dimensions(panelLeft + 14, innerTop, sideWidth - 20, 23).build());
+
+        if ("VISUAL".equals(category) || "HUD".equals(category)) {
+            addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("COORDINATES")),
+                    b -> { selected = "COORDINATES"; init(); })
+                    .dimensions(panelLeft + 14, innerTop + 29, sideWidth - 20, 23).build());
+        }
+        if ("CLIENT".equals(category) || "VISUAL".equals(category)) {
+            addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("PERFORMANCE")),
+                    b -> { selected = "PERFORMANCE"; init(); })
+                    .dimensions(panelLeft + 14, innerTop + 58, sideWidth - 20, 23).build());
+        }
+
+        if ("HUD".equals(selected)) {
+            addAction("Enabled: " + onOff(RuinHud.isEnabled()), innerTop,
+                    () -> { RuinHud.toggleEnabled(); init(); });
+            addAction("Show coordinates: " + onOff(RuinHud.areCoordinatesEnabled()), innerTop + 31,
+                    () -> { RuinHud.toggleCoordinates(); init(); });
+            addAction("Reset visual profile", innerTop + 62,
+                    () -> notifyPlayer("RuinClient: HUD settings are saved automatically."));
+        } else if ("COORDINATES".equals(selected)) {
+            addAction("Coordinates: " + onOff(RuinHud.areCoordinatesEnabled()), innerTop,
+                    () -> { RuinHud.toggleCoordinates(); init(); });
+            addAction("Position display is shown in the top-left HUD", innerTop + 31,
+                    () -> notifyPlayer("RuinClient: coordinates module selected."));
+        } else if ("PERFORMANCE".equals(selected)) {
+            addAction("PHONE  ·  4 chunks", innerTop,
+                    () -> RuinClient.applyPreset(client, "PHONE"));
+            addAction("BALANCED  ·  8 chunks", innerTop + 31,
+                    () -> RuinClient.applyPreset(client, "BALANCED"));
+            addAction("VANILLA  ·  12 chunks", innerTop + 62,
+                    () -> RuinClient.applyPreset(client, "VANILLA"));
+        } else {
+            addAction("No built-in module in this category yet", innerTop,
+                    () -> notifyPlayer("RuinClient: this category is ready for original modules."));
+            addAction("No placeholder combat or automation is enabled", innerTop + 31,
+                    () -> notifyPlayer("RuinClient: only implemented features are shown as functional."));
+        }
     }
 
-    private static String state(boolean enabled) {
+    private void addAction(String label, int y, Runnable action) {
+        addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> action.run())
+                .dimensions(contentX, y, Math.max(90, contentWidth), 24).build());
+    }
+
+    private String moduleLabel(String id) {
+        boolean active = switch (id) {
+            case "HUD" -> RuinHud.isEnabled();
+            case "COORDINATES" -> RuinHud.areCoordinatesEnabled();
+            default -> false;
+        };
+        return (selected.equals(id) ? "› " : "") + id + (active ? "  [ON]" : "");
+    }
+
+    private static String defaultModule(String tab) {
+        return switch (tab) {
+            case "HUD" -> "HUD";
+            case "CLIENT", "VISUAL" -> "PERFORMANCE";
+            default -> "EMPTY";
+        };
+    }
+
+    private static String onOff(boolean enabled) {
         return enabled ? "ON" : "OFF";
     }
 
@@ -95,52 +133,29 @@ public final class RuinMenuScreen extends Screen {
         }
     }
 
-    private ButtonWidget nav(String label, String id, int x, int y, int w) {
-        return ButtonWidget.builder(Text.literal((category.equals(id) ? "› " : "") + label), b -> {
-            category = id;
-            init();
-        }).dimensions(x, y, w, 22).build();
-    }
-
-    private ButtonWidget action(String label, int x, int y, int w, Runnable task) {
-        return ButtonWidget.builder(Text.literal(label), b -> task.run())
-                .dimensions(x, y, w, 23).build();
-    }
-
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0x99030A15);
-        int panelWidth = Math.min(540, Math.max(280, width - 16));
-        int left = (width - panelWidth) / 2;
-        int top = Math.max(8, (height - 300) / 2);
-        int panelHeight = Math.min(300, height - top - 8);
-        int navWidth = Math.min(116, Math.max(88, panelWidth / 4));
+        context.fill(0, 0, width, height, 0xB9000000);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, BG);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 3, BLUE);
+        context.fill(panelLeft, panelTop + 3, panelLeft + panelWidth, panelTop + 4, CYAN);
+        context.fill(panelLeft + 1, panelTop + 1, panelLeft + panelWidth - 1, panelTop + 34, PANEL_ALT);
 
-        context.fill(left, top, left + panelWidth, top + panelHeight, BG);
-        context.fill(left, top, left + panelWidth, top + 3, BLUE);
-        context.fill(left, top + 3, left + panelWidth, top + 4, CYAN);
-        context.fill(left + 8, top + 39, left + navWidth, top + panelHeight - 28, PANEL);
-        context.fill(left + navWidth + 8, top + 39, left + panelWidth - 8, top + panelHeight - 28, PANEL);
+        context.drawTextWithShadow(textRenderer, "RUINCLIENT", panelLeft + 14, panelTop + 12, WHITE);
+        context.drawTextWithShadow(textRenderer, "1.21.11  /  FABRIC", panelLeft + 105, panelTop + 12, MUTED);
+        context.drawTextWithShadow(textRenderer, category, panelLeft + 14, panelTop + 69, CYAN);
 
-        context.drawTextWithShadow(textRenderer, "RUIN", left + 12, top + 12, CYAN);
-        context.drawTextWithShadow(textRenderer, "CLIENT  /  PREMIUM", left + 48, top + 12, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "1.21.11  ·  FABRIC", left + 12, top + 27, MUTED);
-        context.drawTextWithShadow(textRenderer, categoryTitle(), left + navWidth + 18, top + 47, CYAN);
-
-        int footerY = top + panelHeight - 20;
-        context.drawTextWithShadow(textRenderer, "TIP  ·  Right Shift opens this menu", left + 12, footerY, MUTED);
-        context.drawTextWithShadow(textRenderer, "LOW-OVERHEAD UI", left + panelWidth - 108, footerY, 0xFF76B7FF);
+        int sideWidth = Math.max(100, Math.min(190, panelWidth / 3));
+        int bodyTop = panelTop + 68;
+        context.fill(panelLeft + 8, bodyTop, panelLeft + sideWidth, panelTop + panelHeight - 24, PANEL);
+        context.fill(panelLeft + sideWidth + 8, bodyTop, panelLeft + panelWidth - 8,
+                panelTop + panelHeight - 24, PANEL);
+        context.drawTextWithShadow(textRenderer, "MODULES", panelLeft + 14, panelTop + 54, MUTED);
+        context.drawTextWithShadow(textRenderer, "SETTINGS  /  " + selected,
+                panelLeft + sideWidth + 18, panelTop + 54, CYAN);
+        context.drawTextWithShadow(textRenderer, "RuinClient  •  Right Shift to toggle menu",
+                panelLeft + 14, panelTop + panelHeight - 16, MUTED);
         super.render(context, mouseX, mouseY, delta);
-    }
-
-    private String categoryTitle() {
-        return switch (category) {
-            case "PERFORMANCE" -> "PERFORMANCE PROFILES";
-            case "MODULES" -> "CLIENT MODULES";
-            case "HUD" -> "HUD & OVERLAY";
-            case "SETTINGS" -> "CLIENT SETTINGS";
-            default -> "WELCOME BACK";
-        };
     }
 
     @Override
