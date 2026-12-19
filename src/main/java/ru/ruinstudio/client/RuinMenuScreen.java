@@ -32,8 +32,8 @@ public final class RuinMenuScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        panelWidth = Math.min(760, Math.max(300, width - 24));
-        panelHeight = Math.min(430, Math.max(230, height - 24));
+        panelWidth = Math.min(760, Math.max(240, width - 16));
+        panelHeight = Math.min(430, Math.max(200, height - 16));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
 
@@ -41,7 +41,7 @@ public final class RuinMenuScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("×"), b -> close())
                 .dimensions(closeX, panelTop + 8, 24, 20).build());
 
-        String[] tabs = {"COMBAT", "MOVEMENT", "PLAYER", "VISUAL", "HUD", "CLIENT"};
+        String[] tabs = width < 650 ? new String[]{"FIGHT", "MOVE", "PLAYER", "VISUAL", "HUD", "CLIENT"} : new String[]{"COMBAT", "MOVEMENT", "PLAYER", "VISUAL", "HUD", "CLIENT"};
         int tabX = panelLeft + 14;
         int tabY = panelTop + 40;
         int tabW = Math.max(42, (panelWidth - 28) / tabs.length);
@@ -54,7 +54,7 @@ public final class RuinMenuScreen extends Screen {
             tabX += tabW;
         }
 
-        int sideWidth = Math.max(100, Math.min(190, panelWidth / 3));
+        int sideWidth = Math.min(Math.max(80, panelWidth / 3), Math.min(190, panelWidth - 150));
         int innerTop = panelTop + 76;
         contentX = panelLeft + sideWidth + 26;
         contentWidth = panelWidth - sideWidth - 40;
