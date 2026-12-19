@@ -14,6 +14,7 @@ public final class RuinTitleScreen extends Screen {
     private static final int BLUE = 0xFF247BFF;
     private static final int WHITE = 0xFFF4F8FF;
     private float intro = 0.0f;
+    private boolean showVersionSubtitle = false;
 
     public RuinTitleScreen() {
         super(Text.literal("RuinClient"));
@@ -60,6 +61,21 @@ public final class RuinTitleScreen extends Screen {
         context.drawTextWithShadow(textRenderer, brand, bx, by, WHITE);
         context.fill(bx, by + 12, bx + (int)(bw * intro), by + 13, CYAN);
 
+        String version = "Minecraft 1.21.11";
+        int versionW = textRenderer.getWidth(version);
+        int versionX = (width - versionW) / 2;
+        int versionY = by + 25;
+        context.drawText(textRenderer, version, versionX, versionY, CYAN, false);
+        if (showVersionSubtitle) {
+            String subtitle = "The end is not the end.";
+            int subW = textRenderer.getWidth(subtitle);
+            context.drawText(textRenderer, subtitle, (width - subW) / 2, versionY + 12, 0xFF9AAAB8, false);
+        }
+
+        String license = "Лицензия: не подключена";
+        int licenseW = textRenderer.getWidth(license);
+        context.drawText(textRenderer, license, (width - licenseW) / 2, height - 18, 0xFF777777, false);
+
         super.render(context, mouseX, mouseY, delta);
 
         int w = buttonWidth(), x = buttonX(), y = startY(), h = 24, gap = 29;
@@ -71,6 +87,22 @@ public final class RuinTitleScreen extends Screen {
                 outline(context, x - 2, byButton - 2, w + 4, h + 4, 0x7735C9FF, 1);
             }
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            String version = "Minecraft 1.21.11";
+            int versionW = textRenderer.getWidth(version);
+            int versionX = (width - versionW) / 2;
+            int versionY = Math.max(24, height / 2 - 103) + 25;
+            if (mouseX >= versionX && mouseX <= versionX + versionW
+                    && mouseY >= versionY - 2 && mouseY <= versionY + textRenderer.fontHeight + 2) {
+                showVersionSubtitle = !showVersionSubtitle;
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
