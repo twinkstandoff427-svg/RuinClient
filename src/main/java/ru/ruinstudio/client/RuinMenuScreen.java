@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.Text;
 
 /** Original lightweight category-based ClickGUI for RuinClient. */
@@ -24,6 +25,7 @@ public final class RuinMenuScreen extends Screen {
     private int panelHeight;
     private int contentX;
     private int contentWidth;
+    private float intro = 0.0f;
 
     public RuinMenuScreen() {
         super(Text.literal("RuinClient"));
