@@ -17,9 +17,13 @@ public final class RuinClient implements ClientModInitializer {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ruinclient.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
                 KeyBinding.Category.MISC));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client == null || openMenuKey == null) return;
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new RuinMenuScreen());
+                if (client.currentScreen == null) {
+                    client.setScreen(new RuinMenuScreen());
+                }
             }
         });
     }
@@ -32,6 +36,7 @@ public final class RuinClient implements ClientModInitializer {
                 client.options.getSimulationDistance().setValue(4);
                 client.options.getEntityShadows().setValue(false);
                 client.options.getBiomeBlendRadius().setValue(0);
+                client.options.getParticles().setValue(net.minecraft.particle.ParticleType.SMALL);
             }
             case "BALANCED" -> {
                 client.options.getViewDistance().setValue(8);
@@ -48,6 +53,8 @@ public final class RuinClient implements ClientModInitializer {
             default -> { return; }
         }
         client.options.write();
-        if (client.player != null) client.player.sendMessage(Text.literal("RuinClient: preset " + preset + " applied"), true);
+        if (client.player != null) {
+            client.player.sendMessage(Text.literal("RuinClient: profile " + preset + " applied"), true);
+        }
     }
 }
