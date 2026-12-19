@@ -22,7 +22,9 @@ public final class RuinClient implements ClientModInitializer {
                 KeyBinding.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client == null || openMenuKey == null) return;
+            if (client == null) return;
+            RuinDiagnostics.tick(client);
+            if (openMenuKey == null) return;
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new RuinMenuScreen());
