@@ -1,6 +1,6 @@
 package ru.ruinstudio.client;
 
-import net.minecraft.client.DrawContext;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
