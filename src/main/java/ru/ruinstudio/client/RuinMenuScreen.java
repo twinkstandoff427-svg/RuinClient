@@ -19,6 +19,7 @@ public final class RuinMenuScreen extends Screen {
 
     private String category = "VISUAL";
     private String selected = "HUD";
+    private static final String[] COMBAT_MODULES = {"AURA", "ROTATION", "SHIELD", "CRITICALS", "TOTEM", "CLICK", "MOVEMENT"};
     private int panelLeft;
     private int panelTop;
     private int panelWidth;
@@ -60,9 +61,20 @@ public final class RuinMenuScreen extends Screen {
         int innerTop = panelTop + 76;
         contentX = panelLeft + sideWidth + 26;
         contentWidth = panelWidth - sideWidth - 40;
-        addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("HUD")),
-                b -> { selected = "HUD"; init(); })
-                .dimensions(panelLeft + 14, innerTop, sideWidth - 20, 23).build());
+        if ("COMBAT".equals(category) || "FIGHT".equals(category)) {
+            int moduleY = innerTop;
+            for (String module : COMBAT_MODULES) {
+                final String id = module;
+                addDrawableChild(ButtonWidget.builder(Text.literal(diagnosticLabel(id)),
+                        b -> { selected = id; init(); })
+                        .dimensions(panelLeft + 14, moduleY, sideWidth - 20, 23).build());
+                moduleY += 27;
+            }
+        } else {
+            addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("HUD")),
+                    b -> { selected = "HUD"; init(); })
+                    .dimensions(panelLeft + 14, innerTop, sideWidth - 20, 23).build());
+        }
 
         if ("VISUAL".equals(category) || "HUD".equals(category)) {
             addDrawableChild(ButtonWidget.builder(Text.literal(moduleLabel("COORDINATES")),
@@ -75,7 +87,15 @@ public final class RuinMenuScreen extends Screen {
                     .dimensions(panelLeft + 14, innerTop + 58, sideWidth - 20, 23).build());
         }
 
-        if ("HUD".equals(selected)) {
+        if (isCombatModule(selected)) {
+            String id = selected;
+            addAction(diagnosticLabel(id), innerTop,
+                    () -> { RuinSettings.setBoolean("diagnostics." + id.toLowerCase(), !RuinSettings.getBoolean("diagnostics." + id.toLowerCase(), false)); init(); });
+            addAction("Mode: local diagnostics only", innerTop + 31,
+                    () -> notifyPlayer("RuinClient: diagnostic module; no automated attacks or player targeting."));
+            addAction("Status: " + (RuinSettings.getBoolean("diagnostics." + id.toLowerCase(), false) ? "ENABLED" : "DISABLED"), innerTop + 62,
+                    () -> notifyPlayer("RuinClient: settings are saved in config/ruinclient.properties."));
+        } else if ("HUD".equals(selected)) {
             addAction("Enabled: " + onOff(RuinHud.isEnabled()), innerTop,
                     () -> { RuinHud.toggleEnabled(); init(); });
             addAction("Show coordinates: " + onOff(RuinHud.areCoordinatesEnabled()), innerTop + 31,
@@ -107,6 +127,16 @@ public final class RuinMenuScreen extends Screen {
                 .dimensions(contentX, y, Math.max(90, contentWidth), 24).build());
     }
 
+    private static boolean isCombatModule(String id) {
+        for (String module : COMBAT_MODULES) if (module.equals(id)) return true;
+        return false;
+    }
+
+    private String diagnosticLabel(String id) {
+        boolean active = RuinSettings.getBoolean("diagnostics." + id.toLowerCase(), false);
+        return (selected.equals(id) ? "› " : "") + id + " DIAGNOSTICS" + (active ? "  [ON]" : "");
+    }
+
     private String moduleLabel(String id) {
         boolean active = switch (id) {
             case "HUD" -> RuinHud.isEnabled();
@@ -120,6 +150,7 @@ public final class RuinMenuScreen extends Screen {
         return switch (tab) {
             case "HUD" -> "HUD";
             case "CLIENT", "VISUAL" -> "PERFORMANCE";
+            case "COMBAT", "FIGHT" -> "AURA";
             default -> "EMPTY";
         };
     }
